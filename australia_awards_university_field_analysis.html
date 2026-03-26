@@ -1,0 +1,212 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0}
+h2{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary)}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.d0{background:#1D9E75}.d1{background:#3B8BD4}.d2{background:#7F77DD}.d3{background:#D4537E}.d4{background:#BA7517}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filter-btn{font-size:12px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.filter-btn.active{color:#fff;border-color:transparent}
+.f-all.active{background:#5F5E5A}
+.f0.active{background:#1D9E75}.f1.active{background:#3B8BD4}.f2.active{background:#7F77DD}.f3.active{background:#D4537E}.f4.active{background:#BA7517}
+.search-wrap{margin-bottom:12px}
+.search-wrap input{width:100%;padding:7px 12px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary);margin:14px 0 6px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:6px 8px;font-size:11px;font-weight:500;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.tbl td{padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.hidden{display:none}
+.rank-badge{font-size:11px;font-weight:500;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.rank-elite{background:var(--color-background-info);color:var(--color-text-info)}
+.rank-high{background:var(--color-background-success);color:var(--color-text-success)}
+.rank-mid{background:var(--color-background-warning);color:var(--color-text-warning)}
+.rank-low{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.fields-cell{display:flex;flex-wrap:wrap;gap:4px}
+.fdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.fdot.off{background:var(--color-border-tertiary)}
+.uname{font-weight:500;color:var(--color-text-primary);font-size:12.5px}
+.tafe-tag{font-size:10px;padding:1px 6px;background:var(--color-background-secondary);color:var(--color-text-tertiary);border-radius:8px;margin-left:4px}
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat-card{flex:1;min-width:80px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.stat-num{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.no-results{font-size:13px;color:var(--color-text-secondary);padding:20px 8px;text-align:center}
+</style>
+<div class="wrap">
+<h2>Australia Awards 2027 — University Field Analysis (Africa Priority Areas)</h2>
+<p class="sub">All 50 host universities mapped to Africa's 5 priority fields of study, with QS World University Rankings 2026</p>
+
+<div class="legend">
+  <div class="leg-item"><div class="dot d0"></div>Agriculture & Food Security</div>
+  <div class="leg-item"><div class="dot d1"></div>Climate Change</div>
+  <div class="leg-item"><div class="dot d2"></div>Foreign Policy & Int'l Security</div>
+  <div class="leg-item"><div class="dot d3"></div>Gender, Disability & Social Inclusion</div>
+  <div class="leg-item"><div class="dot d4"></div>Mining & Energy</div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn f-all active" onclick="setFilter(-1)">All universities</button>
+  <button class="filter-btn f0" onclick="setFilter(0)">Agriculture</button>
+  <button class="filter-btn f1" onclick="setFilter(1)">Climate Change</button>
+  <button class="filter-btn f2" onclick="setFilter(2)">Foreign Policy</button>
+  <button class="filter-btn f3" onclick="setFilter(3)">Gender & Inclusion</button>
+  <button class="filter-btn f4" onclick="setFilter(4)">Mining & Energy</button>
+</div>
+
+<div class="search-wrap"><input type="text" placeholder="Search university name..." id="search-input" oninput="doSearch()"></div>
+
+<div class="section-label">Universities (with QS Rankings)</div>
+<table class="tbl" id="uni-table">
+<thead>
+  <tr>
+    <th style="width:36px">#</th>
+    <th>University</th>
+    <th>QS 2026</th>
+    <th>Priority Fields</th>
+  </tr>
+</thead>
+<tbody id="uni-body"></tbody>
+</table>
+<div id="no-res" class="no-results" style="display:none">No universities match this filter.</div>
+
+<div class="section-label" style="margin-top:18px">TAFE &amp; Vocational Institutions (no QS ranking — not eligible for master's degrees)</div>
+<table class="tbl">
+<thead><tr><th>#</th><th>Institution</th><th>Type</th><th>Note</th></tr></thead>
+<tbody>
+  <tr><td>2</td><td class="uname">Aviation Australia</td><td><span class="tafe-tag">Vocational</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Aviation training only</td></tr>
+  <tr><td>4</td><td class="uname">Box Hill Institute of TAFE</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>5</td><td class="uname">Canberra Institute of Technology</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>9</td><td class="uname">Chisholm Institute of TAFE</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>16</td><td class="uname">Holmesglen Institute of TAFE</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>18</td><td class="uname">Kangan Institute</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>21</td><td class="uname">Melbourne Polytechnic</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>28</td><td class="uname">TAFE NSW</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>29</td><td class="uname">TAFE Queensland</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>30</td><td class="uname">TAFE SA</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>32</td><td class="uname">The Gordon Institute of TAFE</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Diploma/Certificate only</td></tr>
+  <tr><td>50</td><td class="uname">William Angliss Institute of TAFE</td><td><span class="tafe-tag">TAFE</span></td><td style="font-size:12px;color:var(--color-text-secondary)">Hospitality & tourism only</td></tr>
+</tbody>
+</table>
+
+<div class="stat-row" id="stats-row"></div>
+</div>
+
+<script>
+const COLORS=["#1D9E75","#3B8BD4","#7F77DD","#D4537E","#BA7517"];
+const FIELD_NAMES=["Agriculture","Climate","Foreign Policy","Gender & Inclusion","Mining & Energy"];
+const unis=[
+  {n:1,name:"Australian Catholic University",rank:"#501-550",tier:"mid",f:[0,0,0,1,0]},
+  {n:3,name:"Bond University",rank:"#=401",tier:"mid",f:[0,1,1,0,0]},
+  {n:6,name:"Central Queensland University",rank:"#601-650",tier:"low",f:[1,1,0,0,1]},
+  {n:7,name:"Charles Darwin University",rank:"#701-750",tier:"low",f:[1,1,0,1,1]},
+  {n:8,name:"Charles Sturt University",rank:"#501-550",tier:"low",f:[1,1,0,1,0]},
+  {n:10,name:"Curtin University of Technology",rank:"#280",tier:"mid",f:[1,1,1,1,1]},
+  {n:11,name:"Deakin University",rank:"#250",tier:"mid",f:[1,1,1,1,0]},
+  {n:12,name:"Edith Cowan University",rank:"#501-550",tier:"low",f:[0,1,0,1,1]},
+  {n:13,name:"Federation University",rank:"#651-700",tier:"low",f:[1,0,0,0,1]},
+  {n:14,name:"Flinders University",rank:"#=401",tier:"mid",f:[1,1,1,1,0]},
+  {n:15,name:"Griffith University",rank:"#=351",tier:"mid",f:[0,1,1,1,0]},
+  {n:17,name:"James Cook University",rank:"#=401",tier:"mid",f:[1,1,0,0,1]},
+  {n:19,name:"La Trobe University",rank:"#351",tier:"mid",f:[1,1,1,1,0]},
+  {n:20,name:"Macquarie University",rank:"#195",tier:"high",f:[0,1,1,1,0]},
+  {n:22,name:"Monash University",rank:"#37",tier:"elite",f:[1,1,1,1,1]},
+  {n:23,name:"Murdoch University",rank:"#501-550",tier:"low",f:[1,1,0,0,1]},
+  {n:24,name:"Queensland University of Technology",rank:"#=303",tier:"mid",f:[1,1,0,0,1]},
+  {n:25,name:"RMIT University",rank:"#159",tier:"high",f:[0,1,1,1,0]},
+  {n:26,name:"Southern Cross University",rank:"#501-550",tier:"low",f:[1,1,0,0,0]},
+  {n:27,name:"Swinburne University of Technology",rank:"#351",tier:"mid",f:[0,1,0,1,0]},
+  {n:31,name:"The Australian National University",rank:"#30",tier:"elite",f:[1,1,1,1,1]},
+  {n:33,name:"The University of Adelaide",rank:"#=109",tier:"high",f:[1,1,1,0,1]},
+  {n:34,name:"The University of Melbourne",rank:"#13",tier:"elite",f:[1,1,1,1,1]},
+  {n:35,name:"The University of New England",rank:"#651-700",tier:"low",f:[1,1,0,0,0]},
+  {n:36,name:"The University of New South Wales",rank:"#19",tier:"elite",f:[1,1,1,1,1]},
+  {n:37,name:"The University of Newcastle",rank:"#=303",tier:"mid",f:[1,1,0,1,1]},
+  {n:38,name:"The University of Queensland",rank:"#42",tier:"elite",f:[1,1,1,1,1]},
+  {n:39,name:"The University of Sydney",rank:"#25",tier:"elite",f:[1,1,1,1,0]},
+  {n:40,name:"The University of Western Australia",rank:"#72",tier:"high",f:[1,1,1,0,1]},
+  {n:41,name:"University of Canberra",rank:"#601-650",tier:"low",f:[0,1,1,1,0]},
+  {n:42,name:"University of South Australia",rank:"#=109*",tier:"high",f:[1,1,0,1,1]},
+  {n:43,name:"Victoria University",rank:"#451-500",tier:"low",f:[0,1,0,1,0]},
+  {n:44,name:"Western Sydney University",rank:"#401-450",tier:"low",f:[1,1,1,1,0]},
+  {n:45,name:"University of Southern Queensland",rank:"#701-750",tier:"low",f:[1,1,0,0,1]},
+  {n:46,name:"University of Tasmania",rank:"#=351",tier:"mid",f:[1,1,0,1,1]},
+  {n:47,name:"University of Technology Sydney",rank:"#133",tier:"high",f:[0,1,1,1,0]},
+  {n:48,name:"University of the Sunshine Coast",rank:"#751-800",tier:"low",f:[1,1,0,1,0]},
+  {n:49,name:"University of Wollongong",rank:"#=251",tier:"mid",f:[0,1,0,1,1]},
+];
+
+let activeFilter=-1;
+let searchTerm="";
+
+function getRankClass(tier){
+  if(tier==="elite") return "rank-elite";
+  if(tier==="high") return "rank-high";
+  if(tier==="mid") return "rank-mid";
+  return "rank-low";
+}
+
+function renderTable(){
+  const tbody=document.getElementById("uni-body");
+  tbody.innerHTML="";
+  let visCount=0;
+  unis.forEach(u=>{
+    const matchFilter=activeFilter===-1||u.f[activeFilter]===1;
+    const matchSearch=u.name.toLowerCase().includes(searchTerm.toLowerCase());
+    if(!matchFilter||!matchSearch){return;}
+    visCount++;
+    const dotsHtml=u.f.map((on,i)=>`<div class="fdot" style="${on?'background:'+COLORS[i]:'background:var(--color-border-secondary)'}" title="${FIELD_NAMES[i]}"></div>`).join("");
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td style="color:var(--color-text-tertiary);font-size:12px">${u.n}</td>
+      <td><span class="uname">${u.name}</span></td>
+      <td><span class="rank-badge ${getRankClass(u.tier)}">${u.rank}</span></td>
+      <td><div class="fields-cell">${dotsHtml}</div></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("no-res").style.display=visCount===0?"block":"none";
+  updateStats();
+}
+
+function updateStats(){
+  const row=document.getElementById("stats-row");
+  if(activeFilter===-1){
+    row.innerHTML=`
+      <div class="stat-card"><div class="stat-num">${unis.length}</div><div class="stat-lbl">Universities</div></div>
+      <div class="stat-card"><div class="stat-num">12</div><div class="stat-lbl">TAFE/Vocational</div></div>
+      <div class="stat-card"><div class="stat-num">${unis.filter(u=>u.tier==="elite").length}</div><div class="stat-lbl">Top-100 globally</div></div>
+      <div class="stat-card"><div class="stat-num">5</div><div class="stat-lbl">Priority fields</div></div>
+    `;
+  } else {
+    const count=unis.filter(u=>u.f[activeFilter]===1).length;
+    const topCount=unis.filter(u=>u.f[activeFilter]===1&&(u.tier==="elite"||u.tier==="high")).length;
+    row.innerHTML=`
+      <div class="stat-card"><div class="stat-num">${count}</div><div class="stat-lbl">Offer this field</div></div>
+      <div class="stat-card"><div class="stat-num">${topCount}</div><div class="stat-lbl">Top-200 globally</div></div>
+      <div class="stat-card"><div class="stat-num">${unis.length-count}</div><div class="stat-lbl">Don't offer it</div></div>
+    `;
+  }
+}
+
+function setFilter(idx){
+  activeFilter=idx;
+  document.querySelectorAll(".filter-btn").forEach((b,i)=>{
+    b.classList.remove("active");
+  });
+  const allBtns=document.querySelectorAll(".filter-btn");
+  if(idx===-1) allBtns[0].classList.add("active");
+  else allBtns[idx+1].classList.add("active");
+  renderTable();
+}
+
+function doSearch(){
+  searchTerm=document.getElementById("search-input").value;
+  renderTable();
+}
+
+renderTable();
+</script>
